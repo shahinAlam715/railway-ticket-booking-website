@@ -9,7 +9,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 py-24 text-center" role="alert">
+    <div className="flex flex-col items-center gap-4 px-4 py-24 text-center" role="alert">
       <p className="text-6xl font-bold">!</p>
       <h1 className="text-xl font-semibold">Something went wrong</h1>
       <p className="max-w-md text-muted-foreground">

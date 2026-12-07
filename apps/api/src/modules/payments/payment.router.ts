@@ -1,6 +1,6 @@
-import { Router } from "express";
-import paymentsControler from "./payments.Controler";
+import { Router } from 'express';
+import paymentsControler from './payments.Controler';
 
-export const paymentRoute = Router()
+export const paymentRoute = Router();
 
-paymentRoute.get("/", paymentsControler.Controlpayments )
+paymentRoute.get('/', paymentsControler.Controlpayments);

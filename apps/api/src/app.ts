@@ -48,19 +48,29 @@
 //   return app;
 // }
 
-
 import express, { type Express, type Request, type Response } from 'express';
+import { authHandler } from './lib/better-auth';
+import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import router from './routes';
-
-
 
 const app: Express = express();
 
-app.use("/api/v1", router)
+// Better Auth owns /api/auth/* (sign-up, sign-in, get-session, admin plugin).
+// Mounted before any body parser — toNodeHandler reads the raw request stream.
+app.use('/api/auth', authHandler);
+
+// JSON body parsing for the versioned API — must come after Better Auth so
+// the raw stream reaches toNodeHandler untouched (docs/02 middleware order).
+app.use(express.json({ limit: '1mb' }));
+
+app.use('/api/v1', router);
 
 app.get('/', (req: Request, res: Response) => {
   res.send('Allah!');
 });
 
+// 404 → uniform JSON envelope; error boundary must be last.
+app.use(notFoundHandler);
+app.use(errorHandler);
 
-export default app
+export default app;

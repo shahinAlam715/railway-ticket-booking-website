@@ -1,7 +1,17 @@
+import { createAuthClient } from 'better-auth/react';
+import { adminClient } from 'better-auth/client/plugins';
+
 /**
- * Auth client — stub.
+ * Better Auth React client.
  *
- * TODO(Phase 2): create the Better Auth React client (`createAuthClient`)
- * against the proxied /api/auth endpoints and export useSession hooks.
+ * Requests go to same-origin `/api/auth/*`; the Next BFF rewrite
+ * (next.config.ts) forwards them to the Express API, so session cookies stay
+ * same-site — no CORS, no cross-site cookie handling in the browser.
+ *
+ * `adminClient()` mirrors the server's admin plugin: `user.role` in session
+ * types plus admin actions (setUserRole, ban...) for the admin console.
  */
-export {};
+export const authClient = createAuthClient({
+  basePath: '/api/auth',
+  plugins: [adminClient()],
+});

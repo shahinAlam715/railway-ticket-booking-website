@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { SkipLink } from '@/components/a11y/skip-link';
+import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { Providers } from './providers';
 import './globals.css';
@@ -25,9 +26,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <SkipLink />
           <SiteHeader />
-          <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8">
-            {children}
-          </main>
+          {/* Full-width: landing sections bleed edge-to-edge. Inner pages own
+              their own `mx-auto max-w-* px-4 py-8` container. */}
+          <main id="main">{children}</main>
+          <SiteFooter />
         </Providers>
       </body>
     </html>

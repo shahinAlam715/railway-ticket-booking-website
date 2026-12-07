@@ -1,10 +1,10 @@
-import { db } from "../../config/db";
+import { db } from '../../config/db';
 
 export interface Train {
   _id: string;
   trainName: string;
   trainNumber: string;
-  trainType: "Intercity" | "Mail" | "Express";
+  trainType: 'Intercity' | 'Mail' | 'Express';
   from: string;
   to: string;
   departureTime: string;
@@ -13,8 +13,7 @@ export interface Train {
   totalSeats: number;
   availableSeats: number;
   ticketPrice: number;
-  status: "Active" | "Cancelled";
+  status: 'Active' | 'Cancelled';
 }
 
-export const trainCollection = db.collection<Train>("traindata")
-
+export const trainCollection = db.collection<Train>('traindata');

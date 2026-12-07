@@ -1,19 +1,25 @@
 /**
- * Role-based authorization middleware (RBAC).
- *
- * TODO(Phase 2): implement requireRole(...) against `req.user.role` and add
- * ownership guards (requireOwnership) for operator-scoped resources.
- * The authorization matrix lives in docs/06-security-and-concurrency.md §3.
- *
- * NOTE: role checks in middleware are only the outer gate — services must ALSO
- * verify resource ownership (defense in depth against IDOR).
+ * Authorization middleware (RBAC) — the outer gate only. Services must ALSO
+ * verify resource ownership on every read/write (defense in depth against
+ * IDOR); the authorization matrix lives in docs/06-security-and-concurrency.md §3.
  */
 import type { RequestHandler } from 'express';
-import { ForbiddenError } from '../errors';
+import { ForbiddenError, UnauthenticatedError } from '../errors';
 
-/** Placeholder guard: rejects nothing yet (auth lands in Phase 2). */
-export function requireRole(..._roles: string[]): RequestHandler {
-  return (_req, _res, next) => {
-    next(new ForbiddenError('Authorization is not configured yet (Phase 2)'));
+/** 401 unless a session was resolved by `authenticate`. */
+export const requireAuth: RequestHandler = (req, _res, next) => {
+  if (!req.user) return next(new UnauthenticatedError());
+  next();
+};
+
+/** 401 without a session, 403 when the role isn't allowed. */
+export function requireRole(...roles: string[]): RequestHandler {
+  return (req, _res, next) => {
+    if (!req.user) return next(new UnauthenticatedError());
+    const role = req.user.role;
+    if (!role || !roles.includes(role)) {
+      return next(new ForbiddenError(`Requires role: ${roles.join(' or ')}`));
+    }
+    next();
   };
 }

@@ -45,10 +45,9 @@
 //   process.exit(1);
 // });
 
+import app from './app';
+import { connectToMongoDB } from './config/db';
 
-import app from "./app";
-import { connectToMongoDB } from "./config/db";
-
-app.listen(4000, ()=>{
-  connectToMongoDB()
-})
+app.listen(4000, () => {
+  connectToMongoDB();
+});
