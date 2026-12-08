@@ -24,6 +24,11 @@ export function createQueryClient(): QueryClient {
  * search (4), bookings (5), tickets (7), admin/operator (8).
  */
 export const queryKeys = {
+  trains: {
+    all: ['trains'] as const,
+    list: () => ['trains', 'list'] as const,
+    detail: (trainId: string) => ['trains', 'detail', trainId] as const,
+  },
   stations: {
     all: ['stations'] as const,
     list: (search: string) => ['stations', 'list', search] as const,

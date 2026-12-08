@@ -39,6 +39,23 @@ export const createTrainSchema = z
 
 export type CreateTrainInput = z.infer<typeof createTrainSchema>;
 
+/**
+ * Query for GET /trains/search (public passenger search, docs/04 §6.1).
+ * Non-strict on purpose: query strings may carry harmless extra params.
+ * `date` is accepted and echoed back today — real per-date availability
+ * lands with the schedules phase.
+ */
+export const searchTrainsQuerySchema = z.object({
+  from: z.string().trim().min(2).max(60).optional(),
+  to: z.string().trim().min(2).max(60).optional(),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD, e.g. 2026-12-08')
+    .optional(),
+});
+
+export type SearchTrainsQuery = z.infer<typeof searchTrainsQuerySchema>;
+
 /** Train document as returned by the API (create shape + server-managed fields). */
 export type Train = CreateTrainInput & {
   _id: string;

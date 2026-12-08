@@ -1,4 +1,4 @@
-import { MongoClient } from 'mongodb';
+import { MongoClient, type ClientSession } from 'mongodb';
 import { env } from './env';
 
 /**
@@ -29,6 +29,21 @@ export async function connectToMongoDB() {
 }
 
 export const db = client.db(MONGODB_DB_NAME);
+
+/**
+ * Run `fn` inside a MongoDB transaction (docs/08 rule 4: only services open
+ * transactions). Requires a replica set — the live Atlas cluster qualifies.
+ * The session is always released, even when `fn` throws (which aborts the
+ * transaction and rethrows to the caller).
+ */
+export async function withTransaction<T>(fn: (session: ClientSession) => Promise<T>): Promise<T> {
+  const session = client.startSession();
+  try {
+    return await session.withTransaction(fn);
+  } finally {
+    await session.endSession();
+  }
+}
 
 // Call this only when your application terminates
 export async function disconnectFromMongoDB() {
